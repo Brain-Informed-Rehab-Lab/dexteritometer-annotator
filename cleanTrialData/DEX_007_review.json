@@ -1,0 +1,942 @@
+{
+  "0": {
+    "task": "R1_MVC",
+    "finger": 1,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        16831,
+        24160
+      ],
+      [
+        107651,
+        115462
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "1": {
+    "task": "R1_TAP_10",
+    "finger": 1,
+    "level": 10,
+    "task_type": "TAP",
+    "reps": [
+      [
+        15367,
+        19282
+      ],
+      [
+        23686,
+        25008
+      ],
+      [
+        28398,
+        29441
+      ],
+      [
+        33430,
+        34517
+      ],
+      [
+        38051,
+        39070
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "2": {
+    "task": "R1_TAP_30",
+    "finger": 1,
+    "level": 30,
+    "task_type": "TAP",
+    "reps": [
+      [
+        17761,
+        21692
+      ],
+      [
+        27990,
+        30118
+      ],
+      [
+        37468,
+        41235
+      ],
+      [
+        47528,
+        49861
+      ],
+      [
+        56216,
+        57579
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "3": {
+    "task": "R1_TAP_60",
+    "finger": 1,
+    "level": 60,
+    "task_type": "TAP",
+    "reps": [
+      [
+        19341,
+        23178
+      ],
+      [
+        29146,
+        31819
+      ],
+      [
+        37638,
+        39703
+      ],
+      [
+        43075,
+        44962
+      ],
+      [
+        50647,
+        51833
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "4": {
+    "task": "R1_HOLD_10",
+    "finger": 1,
+    "level": 10,
+    "task_type": "HOLD",
+    "reps": [
+      [
+        24393,
+        86047
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "5": {
+    "task": "R2_MVC",
+    "finger": 2,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        18999,
+        28267
+      ],
+      [
+        88398,
+        96110
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "6": {
+    "task": "R2_TAP_10",
+    "finger": 2,
+    "level": 10,
+    "task_type": "TAP",
+    "reps": [
+      [
+        7765,
+        9009
+      ],
+      [
+        12844,
+        14397
+      ],
+      [
+        20524,
+        22651
+      ],
+      [
+        28037,
+        29782
+      ],
+      [
+        35366,
+        36580
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "7": {
+    "task": "R2_TAP_30",
+    "finger": 2,
+    "level": 30,
+    "task_type": "TAP",
+    "reps": [
+      [
+        37549,
+        39973
+      ],
+      [
+        42411,
+        44333
+      ],
+      [
+        48737,
+        51360
+      ],
+      [
+        55551,
+        58233
+      ],
+      [
+        62929,
+        65464
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "8": {
+    "task": "R2_TAP_60",
+    "finger": 2,
+    "level": 60,
+    "task_type": "TAP",
+    "reps": [
+      [
+        10657,
+        14319
+      ],
+      [
+        20776,
+        24033
+      ],
+      [
+        30877,
+        33278
+      ],
+      [
+        39852,
+        43146
+      ],
+      [
+        48670,
+        51260
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "9": {
+    "task": "R2_HOLD_10",
+    "finger": 2,
+    "level": 10,
+    "task_type": "HOLD",
+    "reps": [
+      [
+        19474,
+        80949
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "10": {
+    "task": "R3_MVC",
+    "finger": 3,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        19224,
+        29176
+      ],
+      [
+        103181,
+        111328
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "11": {
+    "task": "R3_TAP_10",
+    "finger": 3,
+    "level": 10,
+    "task_type": "TAP",
+    "reps": [
+      [
+        23587,
+        25168
+      ],
+      [
+        28797,
+        30445
+      ],
+      [
+        34367,
+        35609
+      ],
+      [
+        39001,
+        41113
+      ],
+      [
+        45008,
+        46128
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "12": {
+    "task": "R3_TAP_30",
+    "finger": 3,
+    "level": 30,
+    "task_type": "TAP",
+    "reps": [
+      [
+        24141,
+        26126
+      ],
+      [
+        30685,
+        33279
+      ],
+      [
+        39040,
+        40703
+      ],
+      [
+        45709,
+        48003
+      ],
+      [
+        54261,
+        55683
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "13": {
+    "task": "R3_TAP_60",
+    "finger": 3,
+    "level": 60,
+    "task_type": "TAP",
+    "reps": [
+      [
+        24982,
+        29270
+      ],
+      [
+        35639,
+        37218
+      ],
+      [
+        41428,
+        42999
+      ],
+      [
+        49692,
+        51404
+      ],
+      [
+        57054,
+        58996
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "14": {
+    "task": "R3_HOLD_10",
+    "finger": 3,
+    "level": 10,
+    "task_type": "HOLD",
+    "reps": [
+      [
+        15423,
+        81953
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "15": {
+    "task": "R4_MVC",
+    "finger": 4,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        18909,
+        27833
+      ],
+      [
+        94664,
+        102807
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "16": {
+    "task": "R4_TAP_10",
+    "finger": 4,
+    "level": 10,
+    "task_type": "TAP",
+    "reps": [
+      [
+        19993,
+        22855
+      ],
+      [
+        28183,
+        30512
+      ],
+      [
+        34896,
+        36836
+      ],
+      [
+        41285,
+        43414
+      ],
+      [
+        48570,
+        50887
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "17": {
+    "task": "R4_TAP_30",
+    "finger": 4,
+    "level": 30,
+    "task_type": "TAP",
+    "reps": [
+      [
+        4725,
+        7190
+      ],
+      [
+        11111,
+        12709
+      ],
+      [
+        15990,
+        18516
+      ],
+      [
+        24200,
+        25635
+      ],
+      [
+        29877,
+        31920
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 1.2317467366051487,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "18": {
+    "task": "R4_TAP_60",
+    "finger": 4,
+    "level": 60,
+    "task_type": "TAP",
+    "reps": [
+      [
+        19945,
+        23182
+      ],
+      [
+        26712,
+        29797
+      ],
+      [
+        36096,
+        39623
+      ],
+      [
+        46544,
+        49351
+      ],
+      [
+        55445,
+        58075
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "19": {
+    "task": "R4_HOLD_10",
+    "finger": 4,
+    "level": 10,
+    "task_type": "HOLD",
+    "reps": [
+      [
+        14353,
+        80468
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "20": {
+    "task": "R5_MVC",
+    "finger": 5,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        19387,
+        28809
+      ],
+      [
+        138960,
+        145992
+      ]
+    ],
+    "bsl_start": 4.6165619896626335,
+    "bsl_end": 6.6165619896626335,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "21": {
+    "task": "R5_TAP_10",
+    "finger": 5,
+    "level": 10,
+    "task_type": "TAP",
+    "reps": [
+      [
+        19910,
+        22218
+      ],
+      [
+        32140,
+        33757
+      ],
+      [
+        38807,
+        40122
+      ],
+      [
+        45708,
+        46821
+      ],
+      [
+        52665,
+        54633
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "22": {
+    "task": "R5_TAP_30",
+    "finger": 5,
+    "level": 30,
+    "task_type": "TAP",
+    "reps": [
+      [
+        21969,
+        24923
+      ],
+      [
+        30966,
+        36048
+      ],
+      [
+        40729,
+        42967
+      ],
+      [
+        46952,
+        49246
+      ],
+      [
+        54078,
+        56250
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "23": {
+    "task": "R5_TAP_60",
+    "finger": 5,
+    "level": 60,
+    "task_type": "TAP",
+    "reps": [
+      [
+        23065,
+        27117
+      ],
+      [
+        34214,
+        38078
+      ],
+      [
+        42916,
+        46178
+      ],
+      [
+        49261,
+        50740
+      ],
+      [
+        58251,
+        61337
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 500.0,
+    "post_ms": 500.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "24": {
+    "task": "R5_HOLD_10",
+    "finger": 5,
+    "level": 10,
+    "task_type": "HOLD",
+    "reps": [
+      [
+        14168,
+        72045
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  },
+  "25": {
+    "task": "ALL5_MVC",
+    "finger": null,
+    "level": "MVC",
+    "task_type": "MVC",
+    "reps": [
+      [
+        19018,
+        28088
+      ],
+      [
+        86857,
+        95289
+      ]
+    ],
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
+    "pre_ms": 1000.0,
+    "post_ms": 1000.0,
+    "processing": {
+      "detection_method": "threshold",
+      "detection_method_label": "Threshold",
+      "threshold_pct": 20.0,
+      "tkeo_k": 6,
+      "force_lowpass_enabled": true,
+      "force_lp_hz": 10.0,
+      "emg_bp_low_hz": 20.0,
+      "emg_bp_high_hz": 450.0
+    }
+  }
+}
