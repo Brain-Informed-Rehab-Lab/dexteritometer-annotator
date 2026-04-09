@@ -46,6 +46,8 @@ BASELINE_END_S = 2.5
 LP_FORCE_HZ = 10
 BP_EMG_LOW = 20
 BP_EMG_HIGH = 450
+EMG_NOTCH_HZ = 50
+EMG_NOTCH_Q = 30.0
 
 # Cut-window defaults (ms before onset, ms after offset)
 TASK_DEFAULTS = {
@@ -198,6 +200,29 @@ def filter_emg(row_1d, Fs, bp_low=None, bp_high=None):
     nyq = Fs / 2.0
     b, a = scipy.signal.butter(2, [lo / nyq, min(hi / nyq, 0.99)], 'bandpass')
     return scipy.signal.filtfilt(b, a, row_1d.astype(float))
+
+
+def notch_filter(signal_1d, Fs, notch_hz=EMG_NOTCH_HZ, quality=EMG_NOTCH_Q):
+    """Apply a mains-hum notch filter when the target frequency is valid."""
+    notch_hz = float(notch_hz)
+    if notch_hz <= 0 or notch_hz >= (Fs / 2.0):
+        return signal_1d.astype(float)
+    b, a = scipy.signal.iirnotch(notch_hz, quality, fs=Fs)
+    return scipy.signal.filtfilt(b, a, signal_1d.astype(float))
+
+
+def process_emg(
+    row_1d,
+    Fs,
+    bp_low=None,
+    bp_high=None,
+    notch_enabled=False,
+    notch_hz=EMG_NOTCH_HZ,
+):
+    filtered = filter_emg(row_1d, Fs, bp_low=bp_low, bp_high=bp_high)
+    if notch_enabled:
+        filtered = notch_filter(filtered, Fs, notch_hz=notch_hz)
+    return filtered
 
 
 def emg_envelope(row_1d, Fs, smooth_hz=6):
@@ -1100,8 +1125,24 @@ class DexAnnotator(QMainWindow):
         self.spin_emg_hi.setToolTip("EMG low-pass cutoff")
         emg_bp_row.addWidget(self.spin_emg_hi)
         detect_section.addLayout(emg_bp_row)
-        self.spin_emg_lo.valueChanged.connect(self._refresh_plot)
-        self.spin_emg_hi.valueChanged.connect(self._refresh_plot)
+        self.spin_emg_lo.valueChanged.connect(self._on_emg_processing_changed)
+        self.spin_emg_hi.valueChanged.connect(self._on_emg_processing_changed)
+
+        notch_row = QHBoxLayout()
+        self.chk_emg_notch = QCheckBox("EMG notch")
+        self.chk_emg_notch.setChecked(False)
+        self.chk_emg_notch.setToolTip("Apply a notch filter to suppress power-line hum in EMG")
+        self.chk_emg_notch.stateChanged.connect(self._on_emg_processing_changed)
+        notch_row.addWidget(self.chk_emg_notch)
+        self.spin_emg_notch = QSpinBox()
+        self.spin_emg_notch.setRange(40, 70)
+        self.spin_emg_notch.setValue(EMG_NOTCH_HZ)
+        self.spin_emg_notch.setSuffix(" Hz")
+        self.spin_emg_notch.setToolTip("Mains frequency for the EMG notch filter (usually 50 or 60 Hz)")
+        self.spin_emg_notch.valueChanged.connect(self._on_emg_processing_changed)
+        notch_row.addWidget(self.spin_emg_notch)
+        detect_section.addLayout(notch_row)
+        self._update_emg_notch_controls()
 
         sep_d2 = QFrame()
         sep_d2.setFrameShape(QFrame.HLine)
@@ -1746,6 +1787,8 @@ class DexAnnotator(QMainWindow):
             force_lp_hz=float(self.spin_force_lp.value()),
             emg_bp_low_hz=float(self.spin_emg_lo.value()),
             emg_bp_high_hz=float(self.spin_emg_hi.value()),
+            emg_notch_enabled=bool(self.chk_emg_notch.isChecked()),
+            emg_notch_hz=float(self.spin_emg_notch.value()),
         )
 
     def _normalize_processing_settings(self, processing=None):
@@ -1795,6 +1838,8 @@ class DexAnnotator(QMainWindow):
             self.spin_force_lp,
             self.spin_emg_lo,
             self.spin_emg_hi,
+            self.chk_emg_notch,
+            self.spin_emg_notch,
         )
         for control in controls:
             control.blockSignals(True)
@@ -1814,11 +1859,25 @@ class DexAnnotator(QMainWindow):
         self.spin_force_lp.setValue(int(round(proc.get('force_lp_hz', self.spin_force_lp.value()))))
         self.spin_emg_lo.setValue(int(round(proc.get('emg_bp_low_hz', self.spin_emg_lo.value()))))
         self.spin_emg_hi.setValue(int(round(proc.get('emg_bp_high_hz', self.spin_emg_hi.value()))))
+        self.chk_emg_notch.setChecked(bool(proc.get('emg_notch_enabled', self.chk_emg_notch.isChecked())))
+        self.spin_emg_notch.setValue(int(round(proc.get('emg_notch_hz', self.spin_emg_notch.value()))))
 
         for control in controls:
             control.blockSignals(False)
 
         self.spin_tkeo_k.setVisible(self._current_detection_method() == "tkeo")
+        self._update_emg_notch_controls()
+
+    def _update_emg_notch_controls(self):
+        self.spin_emg_notch.setEnabled(self.chk_emg_notch.isChecked())
+
+    def _on_emg_processing_changed(self, _value=None):
+        self._update_emg_notch_controls()
+        if not self._data_loaded:
+            return
+        self._saved_to_disk = False
+        self._sync_current_review_if_reviewed()
+        self._refresh_plot()
 
     def _trial_has_cue(self, trial=None):
         if trial is None:
@@ -1871,6 +1930,8 @@ class DexAnnotator(QMainWindow):
         lp_hz = self.spin_force_lp.value()
         emg_lo = self.spin_emg_lo.value()
         emg_hi = self.spin_emg_hi.value()
+        emg_notch_enabled = self.chk_emg_notch.isChecked()
+        emg_notch_hz = self.spin_emg_notch.value()
 
         if self.chk_filter.isChecked():
             force_filt = np.vstack([
@@ -1881,7 +1942,14 @@ class DexAnnotator(QMainWindow):
             force_filt = trial['Force'].astype(float)
 
         emg_filt = np.vstack([
-            filter_emg(trial['EMG'][ch], fs, bp_low=emg_lo, bp_high=emg_hi)
+            process_emg(
+                trial['EMG'][ch],
+                fs,
+                bp_low=emg_lo,
+                bp_high=emg_hi,
+                notch_enabled=emg_notch_enabled,
+                notch_hz=emg_notch_hz,
+            )
             for ch in range(trial['EMG'].shape[0])
         ])
 
@@ -2582,11 +2650,13 @@ class DexAnnotator(QMainWindow):
                 force_proc = trial['Force'].astype(float)
 
             emg_proc = np.vstack([
-                filter_emg(
+                process_emg(
                     trial['EMG'][ch],
                     Fs,
                     bp_low=proc.get('emg_bp_low_hz', BP_EMG_LOW),
                     bp_high=proc.get('emg_bp_high_hz', BP_EMG_HIGH),
+                    notch_enabled=proc.get('emg_notch_enabled', False),
+                    notch_hz=proc.get('emg_notch_hz', EMG_NOTCH_HZ),
                 )
                 for ch in range(trial['EMG'].shape[0])
             ])
