@@ -56,8 +56,8 @@
         39070
       ]
     ],
-    "bsl_start": 0.5,
-    "bsl_end": 2.5,
+    "bsl_start": 2.5529389315846984,
+    "bsl_end": 4.214104350643534,
     "pre_ms": 500.0,
     "post_ms": 500.0,
     "processing": {
@@ -78,24 +78,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        17761,
-        21692
+        16912,
+        22145
       ],
       [
-        27990,
-        30118
+        27366,
+        30679
       ],
       [
-        37468,
-        41235
+        36896,
+        41698
       ],
       [
-        47528,
-        49861
+        46948,
+        50359
       ],
       [
-        56216,
-        57579
+        55775,
+        58039
       ]
     ],
     "bsl_start": 0.5,
@@ -103,9 +103,9 @@
     "pre_ms": 500.0,
     "post_ms": 500.0,
     "processing": {
-      "detection_method": "threshold",
-      "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "detection_method": "tkeo",
+      "detection_method_label": "TKEO Edges",
+      "threshold_pct": 1.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -120,24 +120,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        19341,
-        23178
+        19205,
+        23223
       ],
       [
-        29146,
-        31819
+        29075,
+        31857
       ],
       [
-        37638,
-        39703
+        37584,
+        39725
       ],
       [
-        43075,
-        44962
+        43016,
+        44986
       ],
       [
-        50647,
-        51833
+        50615,
+        51848
       ]
     ],
     "bsl_start": 0.5,
@@ -147,7 +147,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -162,8 +162,8 @@
     "task_type": "HOLD",
     "reps": [
       [
-        24393,
-        86047
+        24336,
+        86090
       ]
     ],
     "bsl_start": 0.5,
@@ -173,7 +173,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -188,12 +188,12 @@
     "task_type": "MVC",
     "reps": [
       [
-        18999,
-        28267
+        18506,
+        28308
       ],
       [
-        88398,
-        96110
+        88298,
+        96159
       ]
     ],
     "bsl_start": 0.5,
@@ -203,7 +203,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -218,24 +218,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        7765,
-        9009
+        7741,
+        9034
       ],
       [
-        12844,
-        14397
+        12819,
+        14432
       ],
       [
-        20524,
-        22651
+        20448,
+        22678
       ],
       [
-        28037,
-        29782
+        28008,
+        29818
       ],
       [
-        35366,
-        36580
+        35343,
+        36598
       ]
     ],
     "bsl_start": 0.5,
@@ -245,7 +245,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -260,24 +260,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        37549,
-        39973
+        37418,
+        39992
       ],
       [
-        42411,
-        44333
+        42379,
+        44359
       ],
       [
-        48737,
-        51360
+        48682,
+        51391
       ],
       [
-        55551,
-        58233
+        55506,
+        58256
       ],
       [
-        62929,
-        65464
+        62859,
+        65487
       ]
     ],
     "bsl_start": 0.5,
@@ -287,7 +287,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -302,24 +302,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        10657,
-        14319
+        10586,
+        14359
       ],
       [
-        20776,
-        24033
+        20733,
+        24070
       ],
       [
-        30877,
-        33278
+        30837,
+        33307
       ],
       [
-        39852,
-        43146
+        39721,
+        43173
       ],
       [
-        48670,
-        51260
+        48613,
+        51288
       ]
     ],
     "bsl_start": 0.5,
@@ -329,7 +329,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -344,8 +344,8 @@
     "task_type": "HOLD",
     "reps": [
       [
-        19474,
-        80949
+        19421,
+        80988
       ]
     ],
     "bsl_start": 0.5,
@@ -355,7 +355,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -370,12 +370,12 @@
     "task_type": "MVC",
     "reps": [
       [
-        19224,
-        29176
+        18852,
+        29268
       ],
       [
-        103181,
-        111328
+        103004,
+        111377
       ]
     ],
     "bsl_start": 0.5,
@@ -385,7 +385,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -400,24 +400,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        23587,
-        25168
+        23528,
+        25191
       ],
       [
-        28797,
-        30445
+        28753,
+        30468
       ],
       [
-        34367,
-        35609
+        34312,
+        35631
       ],
       [
-        39001,
-        41113
+        38870,
+        41135
       ],
       [
-        45008,
-        46128
+        44970,
+        46149
       ]
     ],
     "bsl_start": 0.5,
@@ -427,7 +427,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -442,24 +442,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        24141,
-        26126
+        24029,
+        26153
       ],
       [
-        30685,
-        33279
+        30623,
+        33299
       ],
       [
-        39040,
-        40703
+        38986,
+        40733
       ],
       [
-        45709,
-        48003
+        45654,
+        48031
       ],
       [
-        54261,
-        55683
+        54217,
+        55707
       ]
     ],
     "bsl_start": 0.5,
@@ -469,7 +469,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -484,24 +484,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        24982,
-        29270
+        24743,
+        29305
       ],
       [
-        35639,
-        37218
+        35598,
+        37242
       ],
       [
-        41428,
-        42999
+        41378,
+        43020
       ],
       [
-        49692,
-        51404
+        49604,
+        51426
       ],
       [
-        57054,
-        58996
+        56992,
+        59022
       ]
     ],
     "bsl_start": 0.5,
@@ -511,7 +511,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -526,8 +526,8 @@
     "task_type": "HOLD",
     "reps": [
       [
-        15423,
-        81953
+        15356,
+        82023
       ]
     ],
     "bsl_start": 0.5,
@@ -537,7 +537,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -552,12 +552,12 @@
     "task_type": "MVC",
     "reps": [
       [
-        18909,
-        27833
+        18642,
+        27888
       ],
       [
-        94664,
-        102807
+        94367,
+        102892
       ]
     ],
     "bsl_start": 0.5,
@@ -567,7 +567,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -582,24 +582,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        19993,
-        22855
+        19451,
+        22886
       ],
       [
-        28183,
-        30512
+        28088,
+        30539
       ],
       [
-        34896,
-        36836
+        34842,
+        36887
       ],
       [
-        41285,
-        43414
+        41235,
+        43446
       ],
       [
-        48570,
-        50887
+        48515,
+        50918
       ]
     ],
     "bsl_start": 0.5,
@@ -609,7 +609,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -624,34 +624,34 @@
     "task_type": "TAP",
     "reps": [
       [
-        4725,
-        7190
+        4470,
+        7219
       ],
       [
-        11111,
-        12709
+        11045,
+        12734
       ],
       [
-        15990,
-        18516
+        15939,
+        18543
       ],
       [
-        24200,
-        25635
+        24158,
+        25702
       ],
       [
-        29877,
-        31920
+        29801,
+        31942
       ]
     ],
-    "bsl_start": 0.5,
-    "bsl_end": 1.2317467366051487,
+    "bsl_start": 0.58343771469703,
+    "bsl_end": 1.2150591936657427,
     "pre_ms": 500.0,
     "post_ms": 500.0,
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -666,24 +666,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        19945,
-        23182
+        19759,
+        23219
       ],
       [
-        26712,
-        29797
+        26648,
+        29834
       ],
       [
-        36096,
-        39623
+        35975,
+        39679
       ],
       [
-        46544,
-        49351
+        46479,
+        49378
       ],
       [
-        55445,
-        58075
+        55375,
+        58096
       ]
     ],
     "bsl_start": 0.5,
@@ -693,7 +693,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -708,8 +708,8 @@
     "task_type": "HOLD",
     "reps": [
       [
-        14353,
-        80468
+        14216,
+        80511
       ]
     ],
     "bsl_start": 0.5,
@@ -719,7 +719,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -734,22 +734,22 @@
     "task_type": "MVC",
     "reps": [
       [
-        19387,
-        28809
+        19222,
+        28864
       ],
       [
-        138960,
-        145992
+        138843,
+        146078
       ]
     ],
-    "bsl_start": 4.6165619896626335,
-    "bsl_end": 6.6165619896626335,
+    "bsl_start": 0.5,
+    "bsl_end": 2.5,
     "pre_ms": 1000.0,
     "post_ms": 1000.0,
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -764,24 +764,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        19910,
-        22218
+        19763,
+        22356
       ],
       [
-        32140,
-        33757
+        32046,
+        33858
       ],
       [
-        38807,
-        40122
+        38753,
+        40205
       ],
       [
-        45708,
-        46821
+        45684,
+        46870
       ],
       [
-        52665,
-        54633
+        52641,
+        54668
       ]
     ],
     "bsl_start": 0.5,
@@ -791,7 +791,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -806,24 +806,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        21969,
-        24923
+        21901,
+        24944
       ],
       [
-        30966,
-        36048
+        30722,
+        36074
       ],
       [
-        40729,
-        42967
+        40649,
+        42985
       ],
       [
-        46952,
-        49246
+        46904,
+        49270
       ],
       [
-        54078,
-        56250
+        53992,
+        56271
       ]
     ],
     "bsl_start": 0.5,
@@ -833,7 +833,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -848,24 +848,24 @@
     "task_type": "TAP",
     "reps": [
       [
-        23065,
-        27117
+        22492,
+        27135
       ],
       [
-        34214,
-        38078
+        34097,
+        38115
       ],
       [
-        42916,
-        46178
+        42822,
+        46201
       ],
       [
-        49261,
-        50740
+        49234,
+        50760
       ],
       [
-        58251,
-        61337
+        57968,
+        61367
       ]
     ],
     "bsl_start": 0.5,
@@ -875,7 +875,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -890,8 +890,8 @@
     "task_type": "HOLD",
     "reps": [
       [
-        14168,
-        72045
+        13930,
+        73322
       ]
     ],
     "bsl_start": 0.5,
@@ -901,7 +901,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
@@ -916,12 +916,12 @@
     "task_type": "MVC",
     "reps": [
       [
-        19018,
-        28088
+        18783,
+        28144
       ],
       [
-        86857,
-        95289
+        86766,
+        95365
       ]
     ],
     "bsl_start": 0.5,
@@ -931,7 +931,7 @@
     "processing": {
       "detection_method": "threshold",
       "detection_method_label": "Threshold",
-      "threshold_pct": 20.0,
+      "threshold_pct": 10.0,
       "tkeo_k": 6,
       "force_lowpass_enabled": true,
       "force_lp_hz": 10.0,
