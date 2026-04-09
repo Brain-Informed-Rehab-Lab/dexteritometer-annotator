@@ -1130,7 +1130,7 @@ class DexAnnotator(QMainWindow):
 
         notch_row = QHBoxLayout()
         self.chk_emg_notch = QCheckBox("EMG notch")
-        self.chk_emg_notch.setChecked(False)
+        self.chk_emg_notch.setChecked(True)
         self.chk_emg_notch.setToolTip("Apply a notch filter to suppress power-line hum in EMG")
         self.chk_emg_notch.stateChanged.connect(self._on_emg_processing_changed)
         notch_row.addWidget(self.chk_emg_notch)
@@ -1290,6 +1290,16 @@ class DexAnnotator(QMainWindow):
             force_grid.addLayout(pair_row)
         force_section.addLayout(force_grid)
 
+        cue_sep = QFrame()
+        cue_sep.setFrameShape(QFrame.HLine)
+        cue_sep.setFrameShadow(QFrame.Sunken)
+        force_section.addWidget(cue_sep)
+
+        self.chk_cue = QCheckBox("CUE")
+        self.chk_cue.setChecked(False)
+        self.chk_cue.stateChanged.connect(self._refresh_plot)
+        force_section.addWidget(self.chk_cue)
+
         sidebar_layout.addWidget(force_section)
 
         # ── EMG Channels section ─────────────────────────────────────────
@@ -1319,11 +1329,6 @@ class DexAnnotator(QMainWindow):
         self.chk_emg_env.setChecked(False)
         self.chk_emg_env.stateChanged.connect(self._refresh_plot)
         emg_section.addWidget(self.chk_emg_env)
-
-        self.chk_cue = QCheckBox("CUE")
-        self.chk_cue.setChecked(False)
-        self.chk_cue.stateChanged.connect(self._refresh_plot)
-        emg_section.addWidget(self.chk_cue)
 
         sidebar_layout.addWidget(emg_section)
         sidebar_layout.addStretch()
