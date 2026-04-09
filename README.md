@@ -102,42 +102,72 @@ Task-specific defaults:
 
 Connected active regions are labeled, and each region becomes one detected `Rep = [onset_sample, offset_sample]`. If there are more detected regions than expected for the task, the app keeps the highest-mean-force regions and sorts them by onset time.
 
-#### TKEO method
+#### TKEO method (“TKEO Edges”)
 
-The second method uses a **Teager-Kaiser Energy Operator (TKEO)** seeded activity mask:
+The second detection method is implemented in `dex_data_annotator.py` as **`detect_reps_tkeo`**. In the GUI, choose **Method → TKEO Edges**. Sensitivity is controlled by **`k`** (spin box, range **2–20**, default **6**): lower **k** reacts earlier (more sensitive).
 
-`psi[x_n] = x_n^2 - x_{n-1} x_{n+1}`
+**Prerequisite:** TKEO runs on the **same preprocessed instructed-force trace** as the threshold method: optional **10 Hz** low-pass, **baseline mean removal** over the green baseline window, and **linear detrend for `TAP` only** (see [Detection and filtering](#detection-and-filtering) above). The baseline sample range is passed through as `baseline_slice` for TKEO statistics.
 
-Workflow:
+##### Call graph
 
-1. apply TKEO to the instructed-force signal
-2. rectify with `abs(...)`
-3. smooth with a moving average of about **50 ms**
-4. estimate baseline from the user-selected **green baseline region** when valid; otherwise fall back to the first **5%** of the signal
-5. build a TKEO activity mask with threshold
+```
+detect_reps_tkeo
+  ├─ tkeo_activity_mask   (main hybrid mask)
+  │    └─ tkeo
+  ├─ tkeo_onset_offset    (fallback only; also uses tkeo)
+  ├─ _mask_to_reps
+  ├─ _merge_reps_by_gap
+  └─ _split_tap_reps_by_peaks   (TAP only, when too few reps after merge)
+```
 
-`psi_smooth > median_baseline + k * sigma`
+##### Operator: `tkeo`
 
-where `sigma = 1.4826 * MAD`
+Discrete **Teager–Kaiser Energy Operator** on samples \(n = 1 \ldots N-2\):
 
-In parallel, the method also builds a conservative **force-amplitude mask** from a smoothed absolute force trace, using the **same selected baseline region** for its amplitude baseline. The amplitude gate is task-aware and stricter for `TAP`, and amplitude **components** are only kept when they touch a nearby TKEO seed. The final mask is:
+\(\psi[n] = x[n]^2 - x[n-1]\,x[n+1]\)
 
-`active = tkeo_mask OR tkeo_seeded_amplitude_mask`
+First and last samples are **0**. All downstream use **`abs(psi)`**.
 
-Then task-aware post-processing is applied:
+##### Main path: `tkeo_activity_mask`
 
-- lighter binary closing to avoid bridging long quiet gaps
-- gap-based merging between neighboring active regions
-- for `TAP`, a final peak/valley split pass is used when a broad TKEO region still contains multiple taps
+Returns `(active, psi_smooth)` where **`psi_smooth`** is **`abs(tkeo(x))`** convolved with a **moving average** of length **`max(3, round(0.05 * Fs))`** (~**50 ms** at 2048 Hz). `detect_reps_tkeo` uses **`psi_smooth`** as per-rep **energy** scores.
 
-If the activity mask ends up empty, the code falls back to a simpler TKEO onset/offset scan using the first sustained threshold crossing as onset and the last sustained threshold crossing as offset.
+**Baseline window for statistics:** **`_resolve_detection_baseline_window`** uses the **green baseline** `(i0, i1)` when it spans enough samples (≥ **10** for this function); otherwise the first **`frac = 5%`** of the trial (with a minimum length). Statistics are computed **only on that interval**, not on the whole trace.
 
-In practice:
+| Step | Rule |
+|------|------|
+| **TKEO mask** | On `psi_smooth[i0:i1]`: **median** \(\mu\), **MAD**, \(\sigma = 1.4826 \times \mathrm{MAD}\). If \(\sigma\) is tiny, fall back to **`0.1 * std(psi_smooth)`** over the **full** trace. **`tkeo_mask = psi_smooth > (μ + k·σ)`**. |
+| **Amplitude mask** | Smooth **`abs(x)`** with MA length **30 ms** (`TAP`) or **50 ms** (other). Baseline **median** on `[i0,i1)`. Range ≈ **P99** of smoothed \(\|x\|\) minus that baseline. **`amp_mask`**: above **`amp_base + frac * range`** with **`frac`** = **0.50** (`TAP`), **0.35** (`HOLD`), **0.45** (`MVC`). |
+| **Seed and fill** | **Dilate** `tkeo_mask` by **~25 ms** (`round(0.025 * Fs)`). Label connected components of **`amp_mask`**; keep a component only if it **intersects** the dilated TKEO mask. **`active = tkeo_mask OR amp_seeded`**. |
 
-- **Threshold** is simpler and easier to interpret
-- **TKEO** is more sensitive to transitions and can help when the onset/offset is clearer in force-energy than in force amplitude alone
-- on the current `DEX_007_review.json` benchmark, **Threshold** and **TKEO** both matched the reviewed rep counts on all 26 trials
-- **Threshold** still tracked the reviewed boundaries more closely than **TKEO**
+If the trial has **fewer than 10 samples**, the mask is all false.
+
+**Intent:** TKEO highlights **transients**; amplitude **fills sustained plateaus** that touch TKEO, without linking distant low-force regions that never had a TKEO hit.
+
+##### Orchestration: `detect_reps_tkeo`
+
+1. If **`max(sig) < abs(min(sig))`**, flip sign so the main excursion is positive. Near-zero signal → **no reps**.
+2. Build **`active`** via **`tkeo_activity_mask`** (with **`task_type`** and **`k`**).
+3. **Morphology on `active`:**
+   - **Binary closing** with gap length **`gap_s` × `Fs`** samples, where **`gap_s`** is **0.05** (`TAP`), **0.30** (`HOLD`), **0.40** (`MVC`); if `task_type` is not in that map, the code uses **`DETECT_PARAMS[task].gap_s`** (same table as the threshold method).
+   - **Binary opening** with minimum duration **`DETECT_PARAMS[task].min_dur_s`** (**0.10** / **3.00** / **0.50** s for TAP / HOLD / MVC).
+4. **Fallback:** if the mask is **empty** after morphology, or **`_mask_to_reps`** returns nothing → **`tkeo_onset_offset`** (single global onset/offset); see below.
+5. Each connected **`True`** run → one rep **`[start, end]`**; **score** = mean **`psi_smooth`** on that interval.
+6. **`_merge_reps_by_gap`**: merge neighbors if gap ≤ **0.20** s (`TAP`), **0.75** s (`HOLD`), **1.00** s (`MVC`).
+7. **`TAP` only:** if fewer reps than expected (**`N_DETECT['TAP']` = 5**), **`_split_tap_reps_by_peaks`** may split wide regions (e.g. peak distance ≥ **0.60** s, valley cuts ≥ **0.40** s between kept peaks).
+8. If **more** reps than expected (**`n_reps`** from task: TAP **5**, HOLD **1**, MVC **2**), keep the **`n_reps`** intervals with **highest** mean energy, then sort by onset.
+
+##### Fallback: `tkeo_onset_offset`
+
+Used only when the hybrid mask yields **no** usable segments. Same **`|TKEO|`** and **~50 ms** smooth. Threshold on the baseline window uses **mean + k·std** (not median/MAD). **Onset** = first index where **`psi_smooth` stays above threshold for 80 ms**; **offset** = last such run (scan backward). Minimum baseline samples for window resolution: **5** (via `_resolve_detection_baseline_window`).
+
+##### Practical notes
+
+- **Threshold** is simpler and easier to interpret.
+- **TKEO** emphasizes **edges** and combines them with **amplitude** so plateaus are included when they adjoin TKEO activity.
+- On the current `DEX_007_review.json` benchmark, **Threshold** and **TKEO** both matched the reviewed rep counts on all 26 trials; **Threshold** still tracked the reviewed boundaries more closely than **TKEO**.
+
+The module also defines **`TKEO_MIN_ONSET_DISTANCE_S`**, which is **not** referenced by the current TKEO pipeline (reserved / legacy).
 
 
 

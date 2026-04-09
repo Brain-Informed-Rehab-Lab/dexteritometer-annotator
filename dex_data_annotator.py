@@ -23,7 +23,7 @@ from PyQt5.QtGui import QFont, QCursor, QPainter, QColor, QPen, QBrush, QPainter
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
-    QGroupBox, QMessageBox, QProgressBar, QShortcut, QSizePolicy,
+    QMessageBox, QProgressBar, QShortcut, QSizePolicy,
     QScrollArea, QSplitter, QFrame, QToolButton, QStyle,
     QDialog, QDialogButtonBox, QFormLayout, QFileDialog,
 )
@@ -61,24 +61,15 @@ DETECT_PARAMS = {
     'MVC': dict(gap_s=2.00, min_dur_s=0.50),
 }
 
-TKEO_MIN_ONSET_DISTANCE_S = {
-    'TAP': 0.75,
-    'HOLD': 2.00,
-    'MVC': 5.00,
-}
-
 N_DETECT = {'TAP': 5, 'HOLD': 1, 'MVC': 2}
 
 # Visual
 PLOT_BG_COLOR = '#FAFAFA'
-PLOT_LINE_WIDTH = 1.5
 LEFT_AXIS_WIDTH = 55   # fixed width so all y-axes align
 
 FORCE_R_COLORS = ['#0077BB', '#EE7733', '#009988', '#CC3311', '#AA3377']
 FORCE_L_COLORS = ['#88CCEE', '#DDAA33', '#44AA99', '#EE6677', '#BBBBBB']
 EMG_COLORS = ['#332288', '#117733', '#882255', '#999933']
-CUE_COLORS = ['#8E24AA', '#E53935']
-CUE_LABELS = ['CUE performed', 'CUE target']
 FINGER_LABELS_SHORT = ['R1', 'R2', 'R3', 'R4', 'R5']
 LEFT_LABELS = ['L1', 'L2', 'L3', 'L4', 'L5']
 EMG_LABELS = ['Ch1', 'Ch2', 'Ch3', 'Ch4']
@@ -110,12 +101,7 @@ def format_subject_code(num, prefix=SUBJECT_PREFIX):
     return f'{prefix}{int(num):03d}'
 
 
-SUBJECT_CODE = format_subject_code(SUBJECT_NUMBER)
 PROJECT_ROOT = _SCRIPT_DIR
-MAT_PATH = PROJECT_ROOT / MAT_DATA_DIRNAME / f'{SUBJECT_CODE}.mat'
-SAVE_DIR = PROJECT_ROOT / OUTPUT_DIRNAME
-REVIEW_JSON = SAVE_DIR / f'{SUBJECT_CODE}_review.json'
-TRIALS_PKL = SAVE_DIR / f'{SUBJECT_CODE}_trials.pkl'
 
 
 # ── Data loading ─────────────────────────────────────────────────────────────
@@ -554,39 +540,12 @@ def detect_reps_tkeo(force_row, Fs, n_reps, task_type='TAP', k=6, baseline_slice
     return merged_reps[:n_reps]
 
 
-def detect_reps_cue(cue_row, Fs, n_reps):
-    Wn = min(5.0 / (Fs / 2.0), 0.99)
-    b, a = scipy.signal.butter(2, Wn, 'low')
-    sig = scipy.signal.filtfilt(b, a, cue_row.astype(float))
-
-    thr = 0.30 * np.max(sig)
-    above = sig > thr
-    if above.mean() > 0.60:
-        return []
-
-    diff = np.diff(above.astype(int))
-    rises = (np.where(diff == 1)[0] + 1).tolist()
-    falls = (np.where(diff == -1)[0] + 1).tolist()
-
-    if above[0]:
-        rises.insert(0, 0)
-    if above[-1]:
-        falls.append(len(sig) - 1)
-
-    reps = []
-    min_gap = round(0.30 * Fs)
-    for on, off in zip(rises, falls):
-        if off <= on:
-            continue
-        if reps and on - reps[-1][1] < min_gap:
-            reps[-1][1] = off
-        else:
-            reps.append([int(on), int(off)])
-
-    return reps[:n_reps]
-
-
 def parse_task(task_str):
+    """Return `(finger, level, task_type)` from a task label.
+
+    Expected formats are `R<finger>_MVC`, `R<finger>_TAP_<level>`,
+    and `R<finger>_HOLD_<level>`. Unknown labels fall back to MVC.
+    """
     m = re.match(r'R(\d)_(MVC|TAP_(\d+)|HOLD_(\d+))', task_str)
     if not m:
         return None, 'MVC', 'MVC'
@@ -763,15 +722,8 @@ class DexAnnotator(QMainWindow):
         )
         self._reset_to_empty_state()
 
-    def _scan_subjects(self):
-        """Find all DEXnnn.mat files in matData/ and return sorted list of codes."""
-        codes = []
-        if self._mat_dir and self._mat_dir.exists():
-            for f in sorted(self._mat_dir.glob('*.mat')):
-                codes.append(f.stem)
-        return codes
-
     def _resolve_data_dirs(self, selected_dir):
+        """Resolve the data root into `(mat_dir, save_dir)`."""
         folder = Path(selected_dir).expanduser()
         if not folder.exists():
             return None, None
@@ -1427,9 +1379,6 @@ class DexAnnotator(QMainWindow):
     def _is_rep_add_trigger(self, event):
         return event.button() == Qt.LeftButton and bool(event.modifiers() & Qt.ShiftModifier)
 
-    def _is_rep_delete_trigger(self, event):
-        return False
-
     def _handle_rep_drag_press(self, event):
         if not self._is_rep_add_trigger(event):
             return False
@@ -1717,13 +1666,6 @@ class DexAnnotator(QMainWindow):
         self._auto_save_review()
         self._draw_plot()
 
-    def _remove_nearest_rep(self, click_samp):
-        idx = self._find_nearest_rep_idx(click_samp)
-        if idx is None:
-            return
-        self._set_active_rep_idx(idx)
-        self._remove_active_rep()
-
     def _on_active_rep_changed(self, idx):
         if self._rep_controls_sync:
             return
@@ -1772,7 +1714,7 @@ class DexAnnotator(QMainWindow):
         start_samp = max(0, end_samp - rep_len)
         self._update_active_rep_bounds(start_samp, end_samp)
 
-    def _on_method_changed(self, idx=None):
+    def _on_method_changed(self, _idx=None):
         method = self._current_detection_method()
         self.spin_tkeo_k.setVisible(method == "tkeo")
         if hasattr(self, '_Fs'):
@@ -1855,53 +1797,59 @@ class DexAnnotator(QMainWindow):
 
     # ── Data processing ──────────────────────────────────────────────────
     def _get_trial_data(self):
+        """Return filtered `(force, emg, cue, fs)` arrays for the current trial."""
         if not self._data_loaded:
             return None, None, None, None
         trial = self.data[self.current_idx]
-        Fs = trial['Fs']
+        fs = trial['Fs']
         lp_hz = self.spin_force_lp.value()
         emg_lo = self.spin_emg_lo.value()
         emg_hi = self.spin_emg_hi.value()
 
         if self.chk_filter.isChecked():
-            Force_filt = np.vstack([filter_force(trial['Force'][ch], Fs, lp_hz=lp_hz)
-                                    for ch in range(trial['Force'].shape[0])])
+            force_filt = np.vstack([
+                filter_force(trial['Force'][ch], fs, lp_hz=lp_hz)
+                for ch in range(trial['Force'].shape[0])
+            ])
         else:
-            Force_filt = trial['Force'].astype(float)
+            force_filt = trial['Force'].astype(float)
 
-        EMG_filt = np.vstack([filter_emg(trial['EMG'][ch], Fs, bp_low=emg_lo, bp_high=emg_hi)
-                              for ch in range(trial['EMG'].shape[0])])
+        emg_filt = np.vstack([
+            filter_emg(trial['EMG'][ch], fs, bp_low=emg_lo, bp_high=emg_hi)
+            for ch in range(trial['EMG'].shape[0])
+        ])
 
-        return Force_filt, EMG_filt, trial['CUE'], Fs
+        return force_filt, emg_filt, trial['CUE'], fs
 
     def _run_detection(self):
+        """Detect repetition boundaries on the instructed force channel."""
         if not self._data_loaded:
             return []
         trial = self.data[self.current_idx]
-        Fs = trial['Fs']
-        finger, level, task_type = parse_task(trial['Task'])
+        fs = trial['Fs']
+        finger, _, task_type = parse_task(trial['Task'])
         n_reps = N_DETECT.get(task_type, 1)
         instr_ch = (finger - 1) if finger is not None else 0
 
-        Force_filt, _, _, _ = self._get_trial_data()
-        sig_1d = Force_filt[instr_ch].copy()
+        force_filt, _, _, _ = self._get_trial_data()
+        signal = force_filt[instr_ch].copy()
         # Remove baseline mean
-        i0 = round(self._bsl_start * Fs)
-        i1 = min(round(self._bsl_end * Fs), len(sig_1d))
+        i0 = round(self._bsl_start * fs)
+        i1 = min(round(self._bsl_end * fs), len(signal))
         if i1 > i0:
-            sig_1d -= sig_1d[i0:i1].mean()
+            signal -= signal[i0:i1].mean()
             baseline_slice = (i0, i1)
         else:
             baseline_slice = None
         # Remove linear trend for TAP only (detrend destroys sustained HOLD/MVC signals)
         if task_type == 'TAP':
-            sig_1d = scipy.signal.detrend(sig_1d, type='linear')
+            signal = scipy.signal.detrend(signal, type='linear')
 
         method = self._current_detection_method()
         if method == "tkeo":
             reps = detect_reps_tkeo(
-                sig_1d,
-                Fs,
+                signal,
+                fs,
                 n_reps,
                 task_type=task_type,
                 k=self.spin_tkeo_k.value(),
@@ -1909,8 +1857,8 @@ class DexAnnotator(QMainWindow):
             )
         else:
             reps = detect_reps(
-                sig_1d,
-                Fs,
+                signal,
+                fs,
                 n_reps,
                 task_type,
                 thr_pct=self.spin_thr_pct.value(),
@@ -1926,7 +1874,7 @@ class DexAnnotator(QMainWindow):
         self.spin_idx.blockSignals(False)
 
         trial = self.data[idx]
-        finger, level, task_type = parse_task(trial['Task'])
+        finger, _, task_type = parse_task(trial['Task'])
 
         self.hand_widget.set_active_finger(finger)
         self._update_display_toggles()
@@ -2009,13 +1957,13 @@ class DexAnnotator(QMainWindow):
 
         trial = self.data[self.current_idx]
         Fs = trial['Fs']
-        finger, level, task_type = parse_task(trial['Task'])
+        finger, _, _ = parse_task(trial['Task'])
         instr_ch = (finger - 1) if finger is not None else 0
 
-        Force_filt, EMG_filt, CUE, _ = self._get_trial_data()
-        N = Force_filt.shape[1]
+        force_filt, emg_filt, cue_data, _ = self._get_trial_data()
+        N = force_filt.shape[1]
         t = np.arange(N) / Fs
-        cue_ok = CUE is not None and CUE.ndim == 2 and CUE.shape[1] > 0
+        cue_ok = cue_data is not None and cue_data.ndim == 2 and cue_data.shape[1] > 0
 
         axis_pen = pg.mkPen('#555555', width=1)
         first_plot = None
@@ -2059,7 +2007,7 @@ class DexAnnotator(QMainWindow):
                 is_instr = (ch in instr_channels)
                 col = ALL_FORCE_COLORS[ch]
                 lw = 2.0 if is_instr else 1.0
-                p_ch.plot(t, Force_filt[ch], pen=pg.mkPen(col, width=lw))
+                p_ch.plot(t, force_filt[ch], pen=pg.mkPen(col, width=lw))
 
                 # Highlight instructed channel(s)
                 if is_instr:
@@ -2071,8 +2019,8 @@ class DexAnnotator(QMainWindow):
                         self._instr_plot = p_ch
                     # CUE overlay on the primary instructed channel
                     if ch == instr_ch and self.chk_cue.isChecked() and cue_ok:
-                        cue_sig = CUE[1, :]
-                        scale = (np.max(np.abs(Force_filt[instr_ch]))
+                        cue_sig = cue_data[1, :]
+                        scale = (np.max(np.abs(force_filt[instr_ch]))
                                  / (np.max(np.abs(cue_sig)) + 1e-9))
                         t_cue = np.arange(len(cue_sig)) / Fs
                         p_ch.plot(
@@ -2085,15 +2033,15 @@ class DexAnnotator(QMainWindow):
                 _finalize_plot(p_ch, 1)
 
         # ── Panel 3: EMG channels ───────────────────────────────────────
-        visible_emg = [ch for ch in range(EMG_filt.shape[0]) if self.emg_checks[ch].isChecked()]
+        visible_emg = [ch for ch in range(emg_filt.shape[0]) if self.emg_checks[ch].isChecked()]
         if self.chk_emg.isChecked() and visible_emg:
             if self.chk_emg_env.isChecked():
-                emg_disp = np.vstack([emg_envelope(EMG_filt[ch], Fs)
-                                      for ch in range(EMG_filt.shape[0])])
-                emg_mode_label = "EMG \u2014 Envelope"
+                emg_disp = np.vstack([
+                    emg_envelope(emg_filt[ch], Fs)
+                    for ch in range(emg_filt.shape[0])
+                ])
             else:
-                emg_disp = EMG_filt
-                emg_mode_label = "EMG \u2014 Filtered"
+                emg_disp = emg_filt
 
             for ch in visible_emg:
                 if row_idx > 0:
@@ -2321,10 +2269,6 @@ class DexAnnotator(QMainWindow):
         click_t = mouse_point.x()
         click_samp = max(0, min(self._N - 1, round(click_t * self._Fs)))
 
-        if self._is_rep_delete_trigger(event):
-            self._remove_nearest_rep(click_samp)
-            return
-
         if event.button() == Qt.LeftButton and not (event.modifiers() & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)):
             nearest_idx = self._find_nearest_rep_idx(click_samp)
             if nearest_idx is not None:
@@ -2548,6 +2492,7 @@ class DexAnnotator(QMainWindow):
         QTimer.singleShot(2000, self._restore_save_button)
 
     def _save_trials_pkl(self):
+        """Export reviewed repetitions as a trial-by-repetition DataFrame pickle."""
         if not self._data_loaded or not self._trials_pkl:
             return
         rows = []
@@ -2560,14 +2505,14 @@ class DexAnnotator(QMainWindow):
             proc = rr['processing']
 
             if proc.get('force_lowpass_enabled', True):
-                Force_proc = np.vstack([
+                force_proc = np.vstack([
                     filter_force(trial['Force'][ch], Fs, lp_hz=proc.get('force_lp_hz', LP_FORCE_HZ))
                     for ch in range(trial['Force'].shape[0])
                 ])
             else:
-                Force_proc = trial['Force'].astype(float)
+                force_proc = trial['Force'].astype(float)
 
-            EMG_proc = np.vstack([
+            emg_proc = np.vstack([
                 filter_emg(
                     trial['EMG'][ch],
                     Fs,
@@ -2577,8 +2522,8 @@ class DexAnnotator(QMainWindow):
                 for ch in range(trial['EMG'].shape[0])
             ])
 
-            Force_corr = baseline_correct(Force_proc, rr['bsl_start'], rr['bsl_end'], Fs)
-            EMG_corr = baseline_correct(EMG_proc, rr['bsl_start'], rr['bsl_end'], Fs)
+            force_corr = baseline_correct(force_proc, rr['bsl_start'], rr['bsl_end'], Fs)
+            emg_corr = baseline_correct(emg_proc, rr['bsl_start'], rr['bsl_end'], Fs)
 
             defaults = TASK_DEFAULTS.get(rr['task_type'], TASK_DEFAULTS['TAP'])
             pre_samp = round(rr.get('pre_ms', defaults['pre_ms']) / 1000.0 * Fs)
@@ -2602,9 +2547,9 @@ class DexAnnotator(QMainWindow):
 
             for rep_num, rep in enumerate(rr['reps'], start=1):
                 on_s = max(0, rep[0] - pre_samp)
-                off_s = min(Force_corr.shape[1] - 1, rep[1] + post_samp)
-                F_cut = Force_corr[:, on_s:off_s + 1]
-                E_cut = EMG_corr[:, on_s:off_s + 1]
+                off_s = min(force_corr.shape[1] - 1, rep[1] + post_samp)
+                force_cut = force_corr[:, on_s:off_s + 1]
+                emg_cut = emg_corr[:, on_s:off_s + 1]
 
                 cue_cut = None
                 if trial['CUE'] is not None:
@@ -2616,7 +2561,7 @@ class DexAnnotator(QMainWindow):
                     'Finger': rr['finger'], 'Level': rr['level'],
                     'TaskType': rr['task_type'],
                     'HasRep': True,
-                    'Force': F_cut, 'EMG': E_cut, 'CUE': cue_cut, 'Fs': Fs,
+                    'Force': force_cut, 'EMG': emg_cut, 'CUE': cue_cut, 'Fs': Fs,
                 })
 
         df_trials = pd.DataFrame(rows)
