@@ -711,6 +711,9 @@ class DexAnnotator(QMainWindow):
         self._add_drag_active = False
         self._add_drag_start_samp = None
         self._add_preview_regions = []
+        self._redetect_timer = QTimer(self)
+        self._redetect_timer.setSingleShot(True)
+        self._redetect_timer.timeout.connect(self._redetect)
 
         self._build_ui()
 
@@ -1065,6 +1068,7 @@ class DexAnnotator(QMainWindow):
         self.spin_thr_pct.setValue(20)
         self.spin_thr_pct.setSuffix(" %")
         self.spin_thr_pct.setToolTip("Threshold for repetition detection (% of peak force)")
+        self.spin_thr_pct.valueChanged.connect(self._schedule_redetect)
         detect_section.addWidget(self.spin_thr_pct)
 
         sep_d1 = QFrame()
@@ -1078,7 +1082,7 @@ class DexAnnotator(QMainWindow):
         self.spin_force_lp.setValue(LP_FORCE_HZ)
         self.spin_force_lp.setSuffix(" Hz")
         self.spin_force_lp.setToolTip("Low-pass cutoff for force signal")
-        self.spin_force_lp.valueChanged.connect(self._refresh_plot)
+        self.spin_force_lp.valueChanged.connect(self._schedule_redetect)
         detect_section.addWidget(self.spin_force_lp)
 
         detect_section.addWidget(QLabel("EMG bandpass (Hz):"))
@@ -1727,6 +1731,11 @@ class DexAnnotator(QMainWindow):
     def _current_detection_method(self):
         return DETECT_METHODS.get(self.combo_method.currentText(), "threshold")
 
+    def _schedule_redetect(self, _value=None, delay_ms=180):
+        if not self._data_loaded:
+            return
+        self._redetect_timer.start(delay_ms)
+
     def _current_processing_settings(self):
         return dict(
             detection_method=self._current_detection_method(),
@@ -1753,6 +1762,63 @@ class DexAnnotator(QMainWindow):
             normalized.get('processing')
         )
         return normalized
+
+    def _processing_settings_for_trial(self, idx):
+        """Return the settings to use when loading a trial.
+
+        Reviewed trials restore their own saved settings. New trials inherit the
+        most recent reviewed settings earlier in the session when available;
+        otherwise they keep the current UI settings.
+        """
+        if idx in self.review_results:
+            record = self._normalize_review_record(self.review_results[idx])
+            return record['processing']
+
+        previous_reviewed = [trial_idx for trial_idx in self.review_results if trial_idx < idx]
+        if previous_reviewed:
+            last_reviewed_idx = max(previous_reviewed)
+            record = self._normalize_review_record(self.review_results[last_reviewed_idx])
+            return record['processing']
+
+        return self._current_processing_settings()
+
+    def _apply_processing_settings(self, processing):
+        """Apply detection and filtering controls without triggering callbacks."""
+        proc = self._normalize_processing_settings(processing)
+        self._redetect_timer.stop()
+
+        controls = (
+            self.combo_method,
+            self.spin_tkeo_k,
+            self.spin_thr_pct,
+            self.chk_filter,
+            self.spin_force_lp,
+            self.spin_emg_lo,
+            self.spin_emg_hi,
+        )
+        for control in controls:
+            control.blockSignals(True)
+
+        method_label = proc.get('detection_method_label')
+        if method_label not in DETECT_METHODS:
+            method_name = proc.get('detection_method', 'threshold')
+            method_label = next(
+                (label for label, value in DETECT_METHODS.items() if value == method_name),
+                next(iter(DETECT_METHODS)),
+            )
+
+        self.combo_method.setCurrentText(method_label)
+        self.spin_tkeo_k.setValue(int(round(proc.get('tkeo_k', self.spin_tkeo_k.value()))))
+        self.spin_thr_pct.setValue(int(round(proc.get('threshold_pct', self.spin_thr_pct.value()))))
+        self.chk_filter.setChecked(bool(proc.get('force_lowpass_enabled', self.chk_filter.isChecked())))
+        self.spin_force_lp.setValue(int(round(proc.get('force_lp_hz', self.spin_force_lp.value()))))
+        self.spin_emg_lo.setValue(int(round(proc.get('emg_bp_low_hz', self.spin_emg_lo.value()))))
+        self.spin_emg_hi.setValue(int(round(proc.get('emg_bp_high_hz', self.spin_emg_hi.value()))))
+
+        for control in controls:
+            control.blockSignals(False)
+
+        self.spin_tkeo_k.setVisible(self._current_detection_method() == "tkeo")
 
     def _trial_has_cue(self, trial=None):
         if trial is None:
@@ -1878,9 +1944,10 @@ class DexAnnotator(QMainWindow):
 
         self.hand_widget.set_active_finger(finger)
         self._update_display_toggles()
+        self._apply_processing_settings(self._processing_settings_for_trial(idx))
 
         if idx in self.review_results:
-            rr = self.review_results[idx]
+            rr = self._normalize_review_record(self.review_results[idx])
             self._reps = [list(rep) for rep in rr['reps']]
             self._bsl_start = rr.get('bsl_start', BASELINE_START_S)
             self._bsl_end = rr.get('bsl_end', BASELINE_END_S)
@@ -2103,6 +2170,7 @@ class DexAnnotator(QMainWindow):
             )
             bsl_region._is_baseline = True  # tag for sync logic
             bsl_region.sigRegionChanged.connect(self._on_bsl_region_moved)
+            bsl_region.sigRegionChangeFinished.connect(self._schedule_redetect)
             bsl_region.setZValue(-5)
             _add(bsl_region, p)
 
@@ -2287,6 +2355,7 @@ class DexAnnotator(QMainWindow):
                 item.setRegion([self._bsl_start, self._bsl_end])
                 item.blockSignals(False)
         self._saved_to_disk = False
+        self._schedule_redetect()
 
     def _on_cut_changed(self, _val=None):
         self._pre_ms = self.spin_pre.value()
