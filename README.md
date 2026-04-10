@@ -4,13 +4,11 @@ Tools for reviewing Dexteritometer recordings exported to MATLAB v7.3 (`.mat`), 
 
 ## GUI overview
 
-Startup view:
+Screen recording (open data, sidebar, trial navigation, save when all trials are reviewed):
 
-![Annotator startup view](imgs/1.png)
+![Dexteritometer annotator demo](imgs/dex_data_annotator_demo.gif)
 
-Annotation workspace:
-
-![Annotator workspace view](imgs/2.png)
+Regenerate locally (requires a GUI session): `python3 scripts/make_annotator_demo_gif.py`
 
 Outputs live under `cleanTrialData/` next to the chosen subject stem (the `.mat` filename without extension, e.g. `DEX_007` for `matData/DEX_007.mat`):
 
