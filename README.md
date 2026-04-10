@@ -8,8 +8,6 @@ Screen recording (open data, sidebar, trial navigation, save when all trials are
 
 ![Dexteritometer annotator demo](imgs/dex_data_annotator_demo.gif)
 
-Regenerate locally (requires a GUI session): `python3 scripts/make_annotator_demo_gif.py`
-
 Outputs live under `cleanTrialData/` next to the chosen subject stem (the `.mat` filename without extension, e.g. `DEX_007` for `matData/DEX_007.mat`):
 
 | File | Role |
