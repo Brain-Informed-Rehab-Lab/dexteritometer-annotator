@@ -1,0 +1,22 @@
+name: dexteritometer-annotator
+channels:
+  - conda-forge
+dependencies:
+  # Python 3.10+ is required for modern type hints used in dex_check_trials.py.
+  - python=3.11
+
+  # GUI runtime. The code imports PyQt5, provided by conda package `pyqt`.
+  - pyqt=5.15
+  - pyqtgraph
+
+  # Numeric processing, MATLAB v7.3/HDF5 loading, export tables, and QC plots.
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - h5py
+
+  # mat73 is not consistently available as a conda package.
+  - pip
+  - pip:
+      - mat73

@@ -2,6 +2,45 @@
 
 Tools for reviewing Dexteritometer recordings exported to MATLAB v7.3 (`.mat`), annotating repetition onsets/offsets, and quality-checking the resulting trial table.
 
+## Quick setup
+
+This project uses **PyQt5** for the GUI. The Conda environment file pins the GUI stack to the PyQt/Qt **5.15** series.
+
+From the repository root, either use the default environment name from `environment.yml`:
+
+```bash
+conda env create -f environment.yml
+conda activate dexteritometer-annotator
+python dex_data_annotator.py
+```
+
+Or create the same environment with your own name:
+
+```bash
+conda env create -n my-dex-env -f environment.yml
+conda activate my-dex-env
+python dex_data_annotator.py
+```
+
+If the environment already exists and you want to update it after changes, use the matching environment name:
+
+```bash
+conda env update -n my-dex-env -f environment.yml --prune
+conda activate my-dex-env
+```
+
+To verify the PyQt and Qt versions installed in the environment:
+
+```bash
+python -c "from PyQt5.QtCore import PYQT_VERSION_STR, QT_VERSION_STR; print('PyQt', PYQT_VERSION_STR); print('Qt', QT_VERSION_STR)"
+```
+
+For the quality-control plotting script:
+
+```bash
+python dex_check_trials.py
+```
+
 ## GUI overview
 
 Screen recording (open data, sidebar, trial navigation, save when all trials are reviewed):
