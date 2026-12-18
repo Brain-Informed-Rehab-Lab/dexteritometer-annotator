@@ -647,7 +647,8 @@ if df_trials is not None and not df_trials.empty:
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # One figure per TaskType.
-# Top 4 subplots: EMG channels 1–4  (raw or normalised per channel).
+# Top subplots: EMG channels (raw or normalised per channel); skipped when the
+# subject has no EMG data (new-format recordings have no EMG adapter).
 # Bottom subplot: performed + desired CUE overlaid with a legend when available.
 if df_trials is not None and not df_trials.empty:
     for plot_scale in PLOT_SCALES:
@@ -656,7 +657,13 @@ if df_trials is not None and not df_trials.empty:
             if sub.empty:
                 continue
 
-            n_emg = EMG_CHANNEL_COUNT
+            # EMG channel count comes from the data (0 for new-format
+            # subjects whose recordings have no EMG adapter).
+            n_emg = max(
+                (row['EMG'].shape[0] for _, row in sub.iterrows()
+                 if row['EMG'] is not None),
+                default=0,
+            )
             n_cue = CUE_ROW_COUNT
             Fs    = float(sub.iloc[0]['Fs'])
 
@@ -666,6 +673,9 @@ if df_trials is not None and not df_trials.empty:
                 for _, row in sub.iterrows()
             )
             n_rows_plot = n_emg + (1 if has_cue else 0)
+            if n_rows_plot == 0:
+                # No EMG and no CUE for this task type — nothing to plot.
+                continue
 
             emg_max = scale_factors(sub, 'EMG', n_emg, plot_scale)
             cue_max = scale_factors(sub, 'CUE', n_cue, plot_scale) if has_cue else np.ones(n_cue)
@@ -677,8 +687,14 @@ if df_trials is not None and not df_trials.empty:
             cursor     = 0
 
             for _, row in sub.iterrows():
-                E = row['EMG'][:n_emg, :]
-                n_samp = E.shape[1]
+                if row['EMG'] is not None:
+                    E = row['EMG'][:n_emg, :]
+                    n_samp = E.shape[1]
+                else:
+                    # Row without EMG (new-format subject): keep the shared
+                    # timeline via the force length and pad with NaN.
+                    n_samp = row['Force'].shape[1]
+                    E = np.full((n_emg, n_samp), np.nan)
                 borders.append((cursor, row['Task']))
                 for ch in range(n_emg):
                     concat_emg[ch] = np.concatenate([concat_emg[ch], E[ch] / emg_max[ch]])
@@ -703,12 +719,15 @@ if df_trials is not None and not df_trials.empty:
                                      figsize=(EMG_FIG_WIDTH, emg_fig_height),
                                      sharex=True, constrained_layout=True)
             fit_figure_to_screen(fig)
-            fig.suptitle(f'{ttype} trials  –  EMG & CUE ({plot_scale})',
+            sig_label = ('EMG & CUE' if (n_emg > 0 and has_cue)
+                         else ('EMG' if n_emg > 0 else 'CUE'))
+            fig.suptitle(f'{ttype} trials  –  {sig_label} ({plot_scale})',
                          fontsize=TITLE_FONT_SIZE, fontweight=TITLE_FONT_WEIGHT)
 
             for ch in range(n_emg):
                 ax = axes[ch]
-                ax.plot(t, concat_emg[ch], lw=TRACE_LINEWIDTH, color=EMG_COLORS[ch])
+                emg_col = EMG_COLORS[ch] if ch < len(EMG_COLORS) else 'tab:gray'
+                ax.plot(t, concat_emg[ch], lw=TRACE_LINEWIDTH, color=emg_col)
                 ax.set_ylabel(f'{EMG_LABEL_PREFIX} {ch + 1}',
                               fontsize=AXIS_FONT_SIZE, rotation=0, labelpad=30)
                 ax.grid(True, alpha=GRID_ALPHA)

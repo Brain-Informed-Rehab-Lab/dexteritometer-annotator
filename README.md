@@ -60,6 +60,8 @@ Outputs live under `cleanTrialData/` next to the chosen subject stem (the `.mat`
 
 The pickle is a single pandas `DataFrame` (e.g. `cleanTrialData/DEX_007_trials.pkl` for subject 7 with stem `DEX_007`). The screenshot below shows the typical layout for a full session: **92 rows × 11 columns** when every repetition is exported (26 raw trials × TAP/MVC/HOLD structure).
 
+> **Note on recording formats.** Old-format recordings contain `MVC`, `TAP`, `HOLD`, and one `ALL5_MVC` trial per finger set (26 raw trials for the example above) and include 4 EMG channels. **New-format** recordings have **no `HOLD` and no `ALL5_MVC` trials** (20 raw trials: MVC + three TAP levels per finger) and **no EMG adapter** — their `EMG` column is `None` for every row. Both formats load in the annotator; EMG controls are hidden automatically when a subject has no EMG data.
+
 ![Overview of the trials DataFrame (example: DEX_007)](imgs/df.png)
 
 ### Columns
@@ -67,14 +69,14 @@ The pickle is a single pandas `DataFrame` (e.g. `cleanTrialData/DEX_007_trials.p
 | Column | Meaning |
 |--------|---------|
 | `Trial` | 1-based index of the **raw** trial in the `.mat` file (`data[k]`). |
-| `Task` | Task label from the recording, e.g. `R3_TAP_30`, `R1_HOLD_10`, `ALL5_MVC`. |
+| `Task` | Task label from the recording, e.g. `R3_TAP_30`, `R1_HOLD_10`, `ALL5_MVC` (`HOLD`/`ALL5` only in old-format recordings). |
 | `Rep` | Repetition index within that raw trial (1, 2, …). |
 | `Finger` | Instructed finger as a number (`1`–`5`) or `NaN` for `ALL5` tasks. |
 | `Level` | Target level (e.g. MVC / TAP % level) as stored in review. |
-| `TaskType` | Coarse type: `MVC`, `TAP`, or `HOLD`. |
+| `TaskType` | Coarse type: `MVC`, `TAP`, or `HOLD` (`HOLD` only in old-format recordings). |
 | `HasRep` | `True` for rows that correspond to a detected rep (normal export path). |
 | `Force` | `numpy` array, shape `(10, T)`: force channels (e.g. R1–R5, L1–L5), baseline-corrected, band-limited as in the annotator, **cut** to the rep window ± pre/post. |
-| `EMG` | `numpy` array, shape `(4, T)`: EMG channels, processed and baseline-corrected, same time window. |
+| `EMG` | `numpy` array, shape `(4, T)`: EMG channels, processed and baseline-corrected, same time window — **or `None`** when the recording has no EMG adapter (new-format files). |
 | `CUE` | `numpy` array `(2, T)` or `None`: performed / desired cue traces for that window, if present in the `.mat` trial. |
 | `Fs` | Sampling rate (Hz) for that row’s arrays — typically **2048** for this device. |
 
@@ -100,7 +102,7 @@ Before onset/offset detection, the signal path is:
    - for `TAP` trials only, a linear detrend is applied before detection
    - this is intentionally **not** used for `HOLD` and `MVC`, because detrending can distort sustained contractions
 
-EMG uses a separate preprocessing path for export/visualization:
+EMG (when present — new-format recordings have no EMG channels) uses a separate preprocessing path for export/visualization:
 
 - **2nd-order Butterworth band-pass**
 - default band: **20 to 450 Hz**
@@ -229,6 +231,8 @@ The module also defines **`TKEO_MIN_ONSET_DISTANCE_S`**, which is **not** refere
    - bottom-right: HOLD duration by instructed finger
 
 Force / EMG / CUE **waveform** plots use **`df_trials`** from **`*_trials.pkl`**, not the JSON directly.
+
+The concatenated EMG + CUE overview derives the EMG channel count from the pickle rows, so subjects without EMG data simply omit the EMG subplots (and the figure is skipped entirely when a task type has neither EMG nor CUE).
 
 ### Run
 

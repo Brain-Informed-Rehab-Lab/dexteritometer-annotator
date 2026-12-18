@@ -3,7 +3,8 @@ Dexteritometer Trial Annotation Tool
 =====================================
 PyQt5 + pyqtgraph GUI to annotate repetition onset/offset in DEX .mat files.
 
-Signals: 10 force channels (R1-R5, L1-L5), 4 EMG channels, optional CUE.
+Signals: 10 force channels (R1-R5, L1-L5), optional EMG channels
+(absent in new-format recordings), optional CUE.
 Outputs: <SUBJECT>_review.json + <SUBJECT>_trials.pkl in cleanTrialData/.
 """
 
@@ -115,7 +116,11 @@ def _to_2d_float(x):
 
 
 def load_mat_v73(path: str) -> list:
-    """Load MATLAB v7.3 HDF5 .mat -> list of {Task, Force, EMG, CUE, Fs}."""
+    """Load MATLAB v7.3 HDF5 .mat -> list of {Task, Force, EMG, CUE, Fs}.
+
+    EMG is None when the recording has no EMG channels (new-format files);
+    CUE is None when the trial has no usable cue pair.
+    """
     path = str(path)
     try:
         import mat73
@@ -135,7 +140,13 @@ def load_mat_v73(path: str) -> list:
                 task = task.decode()
             task = str(task).strip()
             force = _to_2d_float(d['Force'][k])
-            emg = _to_2d_float(d['EMG'][k])
+            emg = None
+            if 'EMG' in d:
+                emg_raw = d['EMG'][k]
+                if emg_raw is not None:
+                    emg = _to_2d_float(emg_raw)
+                    if emg.size == 0:
+                        emg = None
             cue_raw = d['CUE'][k]
             if cue_raw is None or (hasattr(cue_raw, 'size') and cue_raw.size == 0):
                 cue = None
@@ -164,16 +175,25 @@ def load_mat_v73(path: str) -> list:
                 r = grp[field]
                 return r[:, 0] if r.ndim > 1 else r[:]
 
+            def _deref_arr_optional(ref):
+                # MATLAB empties (canonical or shaped) decode to None
+                ds = f[ref]
+                if (ds.ndim == 0 or ds.size == 0
+                        or ds.attrs.get('MATLAB_class', b'') == b'canonical empty'
+                        or ds.attrs.get('MATLAB_empty', 0)):
+                    return None
+                return _to_2d_float(ds[:].T)
+
             task_refs = _refs('Task')
             force_refs = _refs('Force')
-            emg_refs = _refs('EMG')
+            emg_refs = _refs('EMG') if 'EMG' in grp else None
             cue_refs = _refs('CUE')
             info_refs = _refs('Info')
 
             for k in range(len(task_refs)):
                 task = _deref_str(task_refs[k]).strip()
                 force = _deref_arr(force_refs[k])
-                emg = _deref_arr(emg_refs[k])
+                emg = _deref_arr_optional(emg_refs[k]) if emg_refs is not None else None
                 try:
                     cue = _deref_arr(cue_refs[k])
                     if cue.size == 0 or cue.shape[0] < 2:
@@ -917,6 +937,7 @@ class DexAnnotator(QMainWindow):
             self.n_trials = len(self.data)
             self.current_idx = 0
             self._data_loaded = True
+            self._apply_emg_availability()
 
             self.review_results = {}
             self._saved_to_disk = True
@@ -1110,7 +1131,8 @@ class DexAnnotator(QMainWindow):
         self.spin_force_lp.valueChanged.connect(self._schedule_redetect)
         detect_section.addWidget(self.spin_force_lp)
 
-        detect_section.addWidget(QLabel("EMG bandpass (Hz):"))
+        emg_bp_label = QLabel("EMG bandpass (Hz):")
+        detect_section.addWidget(emg_bp_label)
         emg_bp_row = QHBoxLayout()
         self.spin_emg_lo = QSpinBox()
         self.spin_emg_lo.setRange(1, 200)
@@ -1143,6 +1165,11 @@ class DexAnnotator(QMainWindow):
         notch_row.addWidget(self.spin_emg_notch)
         detect_section.addLayout(notch_row)
         self._update_emg_notch_controls()
+        # Widgets hidden together when the loaded data has no EMG channels
+        self._emg_settings_widgets = [
+            emg_bp_label, self.spin_emg_lo, self.spin_emg_hi,
+            self.chk_emg_notch, self.spin_emg_notch,
+        ]
 
         sep_d2 = QFrame()
         sep_d2.setFrameShape(QFrame.HLine)
@@ -1304,6 +1331,7 @@ class DexAnnotator(QMainWindow):
 
         # ── EMG Channels section ─────────────────────────────────────────
         emg_section = CollapsibleSection("EMG Channels")
+        self.emg_section = emg_section
 
         self.chk_emg = QCheckBox("Show EMG")
         self.chk_emg.setChecked(True)
@@ -1876,6 +1904,24 @@ class DexAnnotator(QMainWindow):
     def _update_emg_notch_controls(self):
         self.spin_emg_notch.setEnabled(self.chk_emg_notch.isChecked())
 
+    def _apply_emg_availability(self):
+        """Show/hide EMG controls based on the loaded data (EMG is optional).
+
+        New-format recordings have no EMG adapter, so their trials carry
+        EMG=None; in that case the EMG panel and EMG filter settings are
+        hidden instead of showing empty/placeholder channels.
+        """
+        n_emg = 0
+        if getattr(self, 'data', None):
+            n_emg = max((t['EMG'].shape[0] for t in self.data
+                         if t.get('EMG') is not None), default=0)
+        self.emg_n_channels = n_emg
+        for w in getattr(self, '_emg_settings_widgets', []):
+            w.setVisible(n_emg > 0)
+        self.emg_section.setVisible(n_emg > 0)
+        for ch, chk in self.emg_checks.items():
+            chk.setVisible(ch < n_emg)
+
     def _on_emg_processing_changed(self, _value=None):
         self._update_emg_notch_controls()
         if not self._data_loaded:
@@ -1946,17 +1992,20 @@ class DexAnnotator(QMainWindow):
         else:
             force_filt = trial['Force'].astype(float)
 
-        emg_filt = np.vstack([
-            process_emg(
-                trial['EMG'][ch],
-                fs,
-                bp_low=emg_lo,
-                bp_high=emg_hi,
-                notch_enabled=emg_notch_enabled,
-                notch_hz=emg_notch_hz,
-            )
-            for ch in range(trial['EMG'].shape[0])
-        ])
+        if trial['EMG'] is None:
+            emg_filt = None
+        else:
+            emg_filt = np.vstack([
+                process_emg(
+                    trial['EMG'][ch],
+                    fs,
+                    bp_low=emg_lo,
+                    bp_high=emg_hi,
+                    notch_enabled=emg_notch_enabled,
+                    notch_hz=emg_notch_hz,
+                )
+                for ch in range(trial['EMG'].shape[0])
+            ])
 
         return force_filt, emg_filt, trial['CUE'], fs
 
@@ -2172,8 +2221,12 @@ class DexAnnotator(QMainWindow):
 
                 _finalize_plot(p_ch, 1)
 
-        # ── Panel 3: EMG channels ───────────────────────────────────────
-        visible_emg = [ch for ch in range(emg_filt.shape[0]) if self.emg_checks[ch].isChecked()]
+        # ── Panel 3: EMG channels (skipped when the recording has no EMG) ─
+        visible_emg = (
+            [ch for ch in range(emg_filt.shape[0])
+             if ch in self.emg_checks and self.emg_checks[ch].isChecked()]
+            if emg_filt is not None else []
+        )
         if self.chk_emg.isChecked() and visible_emg:
             if self.chk_emg_env.isChecked():
                 emg_disp = np.vstack([
@@ -2190,11 +2243,12 @@ class DexAnnotator(QMainWindow):
                 p_ch.setLabel('left', 'mV')
                 self._setup_plot_axis(p_ch, axis_pen)
 
-                col = EMG_COLORS[ch]
+                col = EMG_COLORS[ch] if ch < len(EMG_COLORS) else '#333333'
                 p_ch.plot(t, emg_disp[ch], pen=pg.mkPen(col, width=1.2))
+                emg_lbl = EMG_LABELS[ch] if ch < len(EMG_LABELS) else f'Ch{ch + 1}'
                 self._add_inline_label(
                     p_ch,
-                    f"{EMG_LABELS[ch]} \u2014 {'Envelope' if self.chk_emg_env.isChecked() else 'Filtered'}",
+                    f"{emg_lbl} \u2014 {'Envelope' if self.chk_emg_env.isChecked() else 'Filtered'}",
                     color=col,
                 )
 
@@ -2654,20 +2708,23 @@ class DexAnnotator(QMainWindow):
             else:
                 force_proc = trial['Force'].astype(float)
 
-            emg_proc = np.vstack([
-                process_emg(
-                    trial['EMG'][ch],
-                    Fs,
-                    bp_low=proc.get('emg_bp_low_hz', BP_EMG_LOW),
-                    bp_high=proc.get('emg_bp_high_hz', BP_EMG_HIGH),
-                    notch_enabled=proc.get('emg_notch_enabled', False),
-                    notch_hz=proc.get('emg_notch_hz', EMG_NOTCH_HZ),
-                )
-                for ch in range(trial['EMG'].shape[0])
-            ])
+            if trial['EMG'] is None:
+                emg_corr = None
+            else:
+                emg_proc = np.vstack([
+                    process_emg(
+                        trial['EMG'][ch],
+                        Fs,
+                        bp_low=proc.get('emg_bp_low_hz', BP_EMG_LOW),
+                        bp_high=proc.get('emg_bp_high_hz', BP_EMG_HIGH),
+                        notch_enabled=proc.get('emg_notch_enabled', False),
+                        notch_hz=proc.get('emg_notch_hz', EMG_NOTCH_HZ),
+                    )
+                    for ch in range(trial['EMG'].shape[0])
+                ])
+                emg_corr = baseline_correct(emg_proc, rr['bsl_start'], rr['bsl_end'], Fs)
 
             force_corr = baseline_correct(force_proc, rr['bsl_start'], rr['bsl_end'], Fs)
-            emg_corr = baseline_correct(emg_proc, rr['bsl_start'], rr['bsl_end'], Fs)
 
             defaults = TASK_DEFAULTS.get(rr['task_type'], TASK_DEFAULTS['TAP'])
             pre_samp = round(rr.get('pre_ms', defaults['pre_ms']) / 1000.0 * Fs)
@@ -2693,7 +2750,7 @@ class DexAnnotator(QMainWindow):
                 on_s = max(0, rep[0] - pre_samp)
                 off_s = min(force_corr.shape[1] - 1, rep[1] + post_samp)
                 force_cut = force_corr[:, on_s:off_s + 1]
-                emg_cut = emg_corr[:, on_s:off_s + 1]
+                emg_cut = None if emg_corr is None else emg_corr[:, on_s:off_s + 1]
 
                 cue_cut = None
                 if trial['CUE'] is not None:
